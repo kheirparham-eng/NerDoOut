@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-tauri/
+src-tauri/target/
+src-tauri/target-rele*
+*.msi
+*.exe
+.env
+.DS_Store
+.vscode/
+.idea/
+*.log
+npm-debug.log*

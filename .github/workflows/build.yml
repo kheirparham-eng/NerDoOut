@@ -1,0 +1,60 @@
+name: Build NerDOut (Windows)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTUP_HOME: C:\rustup
+  CARGO_HOME: C:\cargo
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # --- Node.js ---
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      # --- Rust toolchain (installed in the cloud, not locally) ---
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+
+      # --- Frontend dependencies ---
+      - name: Install frontend dependencies
+        run: npm ci
+
+      # --- Tauri CLI (for `tauri build`) ---
+      - name: Install Tauri CLI
+        run: npm install -g @tauri-apps/cli@2
+
+      # --- Build the Tauri application (produces Windows MSI) ---
+      - name: Build Tauri app
+        run: npm run tauri build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      # --- Upload the Windows installer as an artifact ---
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nerdout-windows-installer
+          path: src-tauri/target/release/bundle/msi/*.msi
+          retention-days: 30
+
+      - name: List build artifacts
+        run: Get-ChildItem -Path src-tauri/target/release/bundle/msi/ | Format-Table
