@@ -105,7 +105,7 @@ pub fn run(conn: &Connection) -> Result<()> {
         return Ok(());
     }
 
-    let tx = conn.transaction()?;
+    let tx = conn.unchecked_transaction()?;
 
     for (version, sql) in MIGRATIONS.iter() {
         let v: u32 = version

@@ -106,33 +106,7 @@ impl CardDao {
 
     /// Get cards due for review across all decks (or a specific deck), ordered by due date.
     pub fn due_cards(conn: &Connection, deck_id: Option<i64>, limit: i32) -> Result<Vec<DueCard>> {
-        let (sql, params): (String, Vec<Box<dyn rusqlite::ToSql>>) = match deck_id {
-            Some(d) => (
-                "SELECT c.id, c.deck_id, d.name, c.front, c.back, c.due, c.state, c.step
-                 FROM cards c
-                 JOIN decks d ON d.id = c.deck_id
-                 WHERE c.deleted = 0 AND d.archived = 0 AND c.deck_id = ?1
-                   AND c.state IN (0,1,2) AND c.due <= datetime('now')
-                 ORDER BY c.due ASC
-                 LIMIT ?2".to_string(),
-                vec![Box::new(d) as Box<dyn rusqlite::ToSql>, Box::new(limit) as Box<dyn rusqlite::ToSql>],
-            ),
-            None => (
-                "SELECT c.id, c.deck_id, d.name, c.front, c.back, c.due, c.state, c.step
-                 FROM cards c
-                 JOIN decks d ON d.id = c.deck_id
-                 WHERE c.deleted = 0 AND d.archived = 0 AND c.state IN (0,1,2) AND c.due <= datetime('now')
-                 ORDER BY c.due ASC
-                 LIMIT ?1".to_string(),
-                vec![Box::new(limit) as Box<dyn rusqlite::ToSql>],
-            ),
-        };
-
-        let mut stmt = conn.prepare(&sql)?;
-        // rusqlite query_map needs a slice of ToSql; build dynamically is awkward.
-        // Simplify: use two separate prepares.
-        drop(stmt);
-        Ok(Self::due_cards_prepared(conn, deck_id, limit)?)
+        Self::due_cards_prepared(conn, deck_id, limit)
     }
 
     fn due_cards_prepared(conn: &Connection, deck_id: Option<i64>, limit: i32) -> Result<Vec<DueCard>> {

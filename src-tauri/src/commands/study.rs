@@ -1,4 +1,4 @@
-use crate::db::dao::{CardDao, ReviewDao};
+use crate::db::{CardDao, ReviewDao};
 use crate::error::Result;
 use crate::AppState;
 use rusqlite::Connection;

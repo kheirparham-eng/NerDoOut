@@ -5,7 +5,7 @@ pub struct SettingsDao;
 
 impl SettingsDao {
     pub fn get(conn: &Connection, key: &str) -> Result<Option<String>> {
-        let row: Result<String, _> = conn.query_row(
+        let row: std::result::Result<String, rusqlite::Error> = conn.query_row(
             "SELECT value FROM settings WHERE key = ?1",
             [key],
             |row| row.get(0),

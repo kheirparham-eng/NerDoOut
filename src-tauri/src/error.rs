@@ -1,10 +1,6 @@
 use thiserror::Error;
 
 /// Application-level error type.
-///
-/// Every Tauri command returns `Result<T, AppError>`. Tauri serializes this
-/// into a JSON error object for the frontend, which displays a user-friendly
-/// dialog. Errors are never silently swallowed.
 #[derive(Debug, Error)]
 pub enum AppError {
     #[error("Database error: {0}")]
@@ -60,7 +56,7 @@ impl AppError {
 }
 
 impl serde::Serialize for AppError {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
         use serde::ser::SerializeStruct;
         let mut s = serializer.serialize_struct("AppError", 2)?;
         s.serialize_field("code", self.code())?;

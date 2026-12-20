@@ -61,6 +61,14 @@ pub struct NewReview {
     pub card_id: i64,
     pub rating: Rating,
     pub reviewed_at: Timestamp,
+    pub interval_before: f64,
+    pub interval_after: f64,
+    pub stability_before: f64,
+    pub stability_after: f64,
+    pub difficulty_before: f64,
+    pub difficulty_after: f64,
+    pub due_before: Timestamp,
+    pub due_after: Timestamp,
     pub review_duration_ms: i64,
 }
 

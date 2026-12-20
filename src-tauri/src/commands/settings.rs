@@ -1,4 +1,4 @@
-use crate::db::dao::SettingsDao;
+use crate::db::SettingsDao;
 use crate::error::Result;
 use crate::AppState;
 use rusqlite::Connection;

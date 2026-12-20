@@ -54,25 +54,25 @@ pub fn next_state(
 
     // --- Next difficulty ---
     // f4: next difficulty adjustment
-    next_d = next_d - w[3] * (r - 3.0) as f64;
+    next_d = next_d - w[3] * ((r as f64) - 3.0);
     // clamp difficulty between 1 and 10
     next_d = next_d.clamp(1.0, 10.0);
 
     // --- Next stability ---
     if r == 1 {
         // Again: reset stability based on difficulty and days elapsed
-        next_s = w[4] * (next_d.powi(-w[5])) * ((days_elapsed + 1.0).powi(-w[6]));
+        next_s = w[4] * next_d.powf(-w[5]) * (days_elapsed + 1.0).powf(-w[6]);
     } else {
         // Hard / Good / Easy
         let mut s = stability;
         // f1: stability increment for Good
-        let mut f1 = w[0] * (1.0 - dr) * (next_d.powi(-w[1])) * ((s + 1.0).powi(w[2]));
+        let mut f1 = w[0] * (1.0 - dr) * next_d.powf(-w[1]) * (s + 1.0).powf(w[2]);
         if r == 2 {
             // Hard: multiplier < 1
             f1 *= w[7];
         } else if r == 4 {
             // Easy: multiplier > 1
-            let mut f3 = w[12] * (1.0 - dr) * (next_d.powi(-w[13])) * ((s + 1.0).powi(w[14]));
+            let mut f3 = w[12] * (1.0 - dr) * next_d.powf(-w[13]) * (s + 1.0).powf(w[14]);
             f3 = f3.clamp(1.0, f3);
             f1 *= f3;
         }

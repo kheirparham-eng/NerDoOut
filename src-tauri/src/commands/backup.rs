@@ -1,4 +1,4 @@
-use crate::db::dao::BackupDao;
+use crate::db::BackupDao;
 use crate::error::Result;
 use crate::AppState;
 use rusqlite::Connection;
@@ -93,7 +93,7 @@ pub fn create_backup(
         &filename,
         dest_path.to_str().unwrap_or(""),
         &btype,
-        size_bytes,
+        size_bytes as i64,
         &checksum,
     )?;
 

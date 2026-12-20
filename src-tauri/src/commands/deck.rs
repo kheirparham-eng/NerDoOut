@@ -1,4 +1,4 @@
-use crate::db::dao::DeckDao;
+use crate::db::DeckDao;
 use crate::error::Result;
 use crate::AppState;
 use rusqlite::Connection;

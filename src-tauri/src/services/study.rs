@@ -1,4 +1,4 @@
-use crate::db::dao::{CardDao, ReviewDao};
+use crate::db::{CardDao, ReviewDao};
 use crate::domain::fsrs::{initial_state, next_state, SchedulingResult};
 use crate::error::Result;
 use crate::{now_utc, Rating};
@@ -13,7 +13,7 @@ pub fn record_review(
     duration_ms: i64,
 ) -> Result<SchedulingResult> {
     let rating_enum = Rating::from(rating);
-    let tx = conn.transaction()?;
+    let tx = conn.unchecked_transaction()?;
 
     // Load current card state.
     let card = CardDao::get(&tx, card_id)?

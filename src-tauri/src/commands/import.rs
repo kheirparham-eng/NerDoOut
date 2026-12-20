@@ -24,10 +24,10 @@ pub fn import_csv(
 
     // Ensure deck exists.
     let deck_id = {
-        let decks = crate::db::dao::DeckDao::full_list(&conn)?;
+        let decks = crate::db::DeckDao::full_list(&conn)?;
         match decks.iter().find(|d| d.name == input.deck_name) {
             Some(d) => d.id,
-            None => crate::db::dao::DeckDao::create(&conn, &input.deck_name, None)?,
+            None => crate::db::DeckDao::create(&conn, &input.deck_name, None)?,
         }
     };
 
@@ -81,7 +81,7 @@ pub fn import_csv(
             ));
         }
 
-        crate::db::dao::CardDao::create(
+        crate::db::CardDao::create(
             &tx,
             &crate::db::models::NewCard {
                 deck_id,

@@ -1,4 +1,4 @@
-use crate::db::dao::{CardDao, DeckDao};
+use crate::db::{CardDao, DeckDao};
 use crate::error::Result;
 use crate::AppState;
 use serde::Deserialize;
