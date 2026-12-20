@@ -1,5 +1,5 @@
 use crate::error::Result;
-use rusqlite::Connection;
+use rusqlite::{params, Connection};
 
 pub struct SettingsDao;
 
@@ -21,7 +21,7 @@ impl SettingsDao {
         conn.execute(
             "INSERT INTO settings (key, value) VALUES (?1, ?2)
              ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-            &[key, value],
+            params![key, value],
         )?;
         Ok(())
     }

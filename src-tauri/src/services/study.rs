@@ -44,6 +44,7 @@ pub fn record_review(
     };
 
     // Update card.
+    let now = now_utc();
     tx.execute(
         "UPDATE cards SET
             due = ?1, interval = ?2, stability = ?3, difficulty = ?4,
@@ -51,16 +52,16 @@ pub fn record_review(
             lapses = lapses + CASE WHEN ?7 = 1 THEN 1 ELSE 0 END,
             updated_at = ?8
          WHERE id = ?9 AND deleted = 0",
-        &[
-            &new_due,
-            &scheduling.interval_days,
-            &scheduling.next_stability,
-            &scheduling.next_difficulty,
-            &new_state.as_i32(),
-            &new_step,
-            &rating,
-            &now_utc(),
-            &card_id,
+        rusqlite::params![
+            new_due,
+            scheduling.interval_days,
+            scheduling.next_stability,
+            scheduling.next_difficulty,
+            new_state,
+            new_step,
+            rating,
+            now,
+            card_id,
         ],
     )?;
 

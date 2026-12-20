@@ -1,7 +1,7 @@
 use crate::db::models::{NewReview, Review};
 use crate::error::Result;
-use crate::{now_utc, Rating};
-use rusqlite::Connection;
+use crate::Rating;
+use rusqlite::{params, Connection};
 
 pub struct ReviewDao;
 
@@ -12,19 +12,19 @@ impl ReviewDao {
                     stability_before, stability_after, difficulty_before, difficulty_after,
                     due_before, due_after, review_duration_ms)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-            &[
-                &review.card_id,
-                &review.rating.as_i32(),
-                &review.reviewed_at,
-                &review.interval_before,
-                &review.interval_after,
-                &review.stability_before,
-                &review.stability_after,
-                &review.difficulty_before,
-                &review.difficulty_after,
-                &review.due_before,
-                &review.due_after,
-                &review.review_duration_ms,
+            params![
+                review.card_id,
+                review.rating.as_i32(),
+                review.reviewed_at,
+                review.interval_before,
+                review.interval_after,
+                review.stability_before,
+                review.stability_after,
+                review.difficulty_before,
+                review.difficulty_after,
+                review.due_before,
+                review.due_after,
+                review.review_duration_ms,
             ],
         )?;
         Ok(conn.last_insert_rowid())

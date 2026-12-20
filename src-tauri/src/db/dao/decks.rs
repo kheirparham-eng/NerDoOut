@@ -1,7 +1,7 @@
-use crate::db::models::{Deck, DeckStats, NewCard};
+use crate::db::models::{Deck, DeckStats};
 use crate::error::Result;
-use crate::{now_utc, CardState};
-use rusqlite::Connection;
+use crate::now_utc;
+use rusqlite::{params, Connection};
 
 pub struct DeckDao;
 
@@ -96,7 +96,7 @@ impl DeckDao {
         conn.execute(
             "INSERT INTO decks (name, description, created_at, updated_at, sort_order, archived)
              VALUES (?1, ?2, ?3, ?4, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM decks), 0)",
-            &[name, &description.unwrap_or(""), &now, &now],
+            params![name, description.unwrap_or(""), now, now],
         )?;
         let id = conn.last_insert_rowid();
         Ok(id)
@@ -106,7 +106,7 @@ impl DeckDao {
         let now = now_utc();
         let rows = conn.execute(
             "UPDATE decks SET name = ?1, updated_at = ?2 WHERE id = ?3 AND archived = 0",
-            &[name, &now, &id],
+            params![name, now, id],
         )?;
         if rows == 0 {
             return Err(crate::error::AppError::NotFound(format!("deck {id}")));
@@ -120,11 +120,11 @@ impl DeckDao {
         let tx = conn.transaction()?;
         tx.execute(
             "UPDATE decks SET archived = 1, updated_at = ?1 WHERE id = ?2",
-            &[&now, &id],
+            params![now, id],
         )?;
         tx.execute(
             "UPDATE cards SET deleted = 1 WHERE deck_id = ?1",
-            &[&id],
+            params![id],
         )?;
         tx.commit()?;
         Ok(())

@@ -31,28 +31,51 @@ pub fn import_csv(
         }
     };
 
+    let headers = if input.has_header {
+        Some(
+            rdr.headers()
+                .map_err(|e| crate::error::AppError::Import(format!("CSV header error: {e}")))?
+                .clone(),
+        )
+    } else {
+        None
+    };
+
+    let front_idx = headers
+        .as_ref()
+        .and_then(|h| h.iter().position(|c| c.trim() == input.front_column.trim()));
+    let back_idx = headers
+        .as_ref()
+        .and_then(|h| h.iter().position(|c| c.trim() == input.back_column.trim()));
+
+    // If no headers, allow numeric column indices ("0", "1", ...)
+    let front_idx = front_idx.or_else(|| input.front_column.trim().parse::<usize>().ok());
+    let back_idx = back_idx.or_else(|| input.back_column.trim().parse::<usize>().ok());
+
+    let (front_idx, back_idx) = match (front_idx, back_idx) {
+        (Some(f), Some(b)) => (f, b),
+        _ => {
+            return Err(crate::error::AppError::Import(
+                "Could not map CSV columns. Provide header names or 0-based column indices.".into(),
+            ))
+        }
+    };
+
     let mut imported = 0usize;
-    let tx = conn.transaction().map_err(|e| crate::error::AppError::Db(e))?;
+    let tx = conn
+        .unchecked_transaction()
+        .map_err(|e| crate::error::AppError::Db(e))?;
 
     for result in rdr.records() {
-        let record = result.map_err(|e| crate::error::AppError::Import(format!("CSV parse error: {e}")))?;
-        let front = record
-            .iter()
-            .position(|f| f == &input.front_column)
-            .and_then(|i| record.get(i))
-            .unwrap_or("")
-            .to_string();
-        let back = record
-            .iter()
-            .position(|f| f == &input.back_column)
-            .and_then(|i| record.get(i))
-            .unwrap_or("")
-            .to_string();
+        let record = result
+            .map_err(|e| crate::error::AppError::Import(format!("CSV parse error: {e}")))?;
+        let front = record.get(front_idx).unwrap_or("").trim().to_string();
+        let back = record.get(back_idx).unwrap_or("").trim().to_string();
 
-        if front.trim().is_empty() && back.trim().is_empty() {
-            continue; // skip blank rows
+        if front.is_empty() && back.is_empty() {
+            continue;
         }
-        if front.trim().is_empty() {
+        if front.is_empty() {
             return Err(crate::error::AppError::Import(
                 "A row is missing front content".into(),
             ));
@@ -62,8 +85,8 @@ pub fn import_csv(
             &tx,
             &crate::db::models::NewCard {
                 deck_id,
-                front: front.trim().to_string(),
-                back: back.trim().to_string(),
+                front,
+                back,
             },
         )?;
         imported += 1;

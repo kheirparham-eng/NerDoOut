@@ -1,7 +1,7 @@
 use crate::db::models;
 use crate::error::Result;
-use crate::{now_utc, Timestamp};
-use rusqlite::Connection;
+use crate::now_utc;
+use rusqlite::{params, Connection};
 
 pub struct BackupDao;
 
@@ -11,7 +11,7 @@ impl BackupDao {
         conn.execute(
             "INSERT INTO backups (filename, path, created_at, type, size_bytes, checksum)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-            &[filename, path, &now, btype, &size, checksum],
+            params![filename, path, now, btype, size, checksum],
         )?;
         Ok(conn.last_insert_rowid())
     }
@@ -38,7 +38,7 @@ impl BackupDao {
     }
 
     pub fn delete_record(conn: &Connection, id: i64) -> Result<()> {
-        let rows = conn.execute("DELETE FROM backups WHERE id = ?1", &[&id])?;
+        let rows = conn.execute("DELETE FROM backups WHERE id = ?1", params![id])?;
         if rows == 0 {
             return Err(crate::error::AppError::NotFound(format!("backup {id}")));
         }

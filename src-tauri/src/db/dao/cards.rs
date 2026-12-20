@@ -1,7 +1,7 @@
 use crate::db::models::{Card, DueCard, NewCard};
 use crate::error::Result;
 use crate::{now_utc, CardState};
-use rusqlite::Connection;
+use rusqlite::{params, Connection};
 
 pub struct CardDao;
 
@@ -76,14 +76,7 @@ impl CardDao {
         conn.execute(
             "INSERT INTO cards (deck_id, front, back, created_at, updated_at, due, state, step)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, 0)",
-            &[
-                &card.deck_id,
-                &card.front,
-                &card.back,
-                &now,
-                &now,
-                &now,
-            ],
+            params![card.deck_id, card.front, card.back, now, now, now],
         )?;
         Ok(conn.last_insert_rowid())
     }
@@ -92,7 +85,7 @@ impl CardDao {
         let now = now_utc();
         let rows = conn.execute(
             "UPDATE cards SET front = ?1, back = ?2, updated_at = ?3 WHERE id = ?4 AND deleted = 0",
-            &[front, back, &now, &id],
+            params![front, back, now, id],
         )?;
         if rows == 0 {
             return Err(crate::error::AppError::NotFound(format!("card {id}")));
@@ -103,7 +96,7 @@ impl CardDao {
     pub fn delete(conn: &Connection, id: i64) -> Result<()> {
         let rows = conn.execute(
             "UPDATE cards SET deleted = 1 WHERE id = ?1",
-            &[&id],
+            params![id],
         )?;
         if rows == 0 {
             return Err(crate::error::AppError::NotFound(format!("card {id}")));
@@ -154,7 +147,7 @@ impl CardDao {
                      ORDER BY c.due ASC
                      LIMIT ?2",
                 )?;
-                let rows = stmt.query_map([d, limit], |row| {
+                let rows = stmt.query_map(params![d, limit], |row| {
                     Ok(DueCard {
                         id: row.get(0)?,
                         deck_id: row.get(1)?,
