@@ -4,6 +4,7 @@ import Dashboard from '@/pages/dashboard';
 import DecksPage from '@/pages/decks';
 import DeckDetail from '@/pages/deck-detail';
 import StudyPage from '@/pages/study';
+import StatisticsPage from '@/pages/statistics';
 import SettingsPage from '@/pages/settings';
 
 export default function App() {
@@ -27,6 +28,8 @@ export default function App() {
         setRoute({ page: 'deck-detail', deckId: isNaN(id) ? null : id });
       } else if (path === '/study') {
         setRoute({ page: 'study', deckId: params.has('deck') ? parseInt(params.get('deck')!, 10) : null });
+      } else if (path === '/statistics') {
+        setRoute({ page: 'statistics', deckId: null });
       } else if (path === '/settings') {
         setRoute({ page: 'settings', deckId: null });
       } else {
@@ -36,7 +39,11 @@ export default function App() {
 
     update();
     window.addEventListener('popstate', update);
-    return () => window.removeEventListener('popstate', update);
+    window.addEventListener('routechange', update);
+    return () => {
+      window.removeEventListener('popstate', update);
+      window.removeEventListener('routechange', update);
+    };
   }, []);
 
   const Content = () => {
@@ -47,6 +54,8 @@ export default function App() {
         return route.deckId != null ? <DeckDetail deckId={route.deckId} /> : <div>Invalid deck</div>;
       case 'study':
         return <StudyPage deckId={route.deckId ?? undefined} />;
+      case 'statistics':
+        return <StatisticsPage />;
       case 'settings':
         return <SettingsPage />;
       default:

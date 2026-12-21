@@ -25,6 +25,7 @@ pub struct Card {
     pub interval: f64,
     pub stability: f64,
     pub difficulty: f64,
+    pub stability_fast: f64,
     pub reps: i32,
     pub lapses: i32,
     pub state: CardState,

@@ -1,7 +1,6 @@
 use crate::db::CardDao;
 use crate::error::Result;
 use crate::AppState;
-use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]

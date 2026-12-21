@@ -43,4 +43,11 @@ impl SettingsDao {
     pub fn set_i32(conn: &Connection, key: &str, value: i32) -> Result<()> {
         Self::set(conn, key, &value.to_string())
     }
+
+    pub fn get_f64(conn: &Connection, key: &str, default: f64) -> Result<f64> {
+        Ok(Self::get(conn, key)?
+            .and_then(|v| v.parse::<f64>().ok())
+            .filter(|v| v.is_finite())
+            .unwrap_or(default))
+    }
 }

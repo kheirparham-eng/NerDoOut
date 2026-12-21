@@ -19,6 +19,7 @@ import {
 } from '@/components/ui';
 import { Plus, Trash2, Edit2, Play, ArrowLeft, Search } from 'lucide-react';
 import { decks, cards as cardApi } from '@/lib/invoke';
+import { navigate } from '@/lib/nav';
 
 interface DeckDetailProps {
   deckId: number;
@@ -66,7 +67,7 @@ export default function DeckDetail({ deckId }: DeckDetailProps) {
 
   async function startStudy() {
     if (!deck) return;
-    window.location.href = `/study?deck=${deckId}`;
+    navigate(`/study?deck=${deckId}`);
   }
 
   return (
@@ -74,7 +75,7 @@ export default function DeckDetail({ deckId }: DeckDetailProps) {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
-            onClick={() => (window.location.href = '/decks')}
+            onClick={() => navigate('/decks')}
             className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1"
           >
             <ArrowLeft className="h-4 w-4" /> Decks

@@ -118,6 +118,7 @@ pub fn run() {
             commands::study::get_due_cards,
             commands::study::record_review,
             commands::study::dashboard_counts,
+            commands::statistics::get_statistics,
             commands::settings::get_settings,
             commands::settings::set_setting,
             commands::backup::list_backups,

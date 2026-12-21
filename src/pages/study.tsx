@@ -4,6 +4,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2 } from 'lucide-react';
 import { study } from '@/lib/invoke';
+import { navigate } from '@/lib/nav';
 import { RichText } from '@/components/rich-text';
 import { Rating, RATING_LABELS, RATING_COLORS } from '@/types';
 import { cn } from '@/lib/utils';
@@ -77,7 +78,7 @@ export default function StudyPage({ deckId }: StudyPageProps) {
     const onKey = (e: KeyboardEvent) => {
       if (done) return;
       if (e.key === 'Escape') {
-        window.location.href = '/';
+        navigate('/');
         return;
       }
       if (!revealed) {
@@ -106,7 +107,7 @@ export default function StudyPage({ deckId }: StudyPageProps) {
           {error}
         </div>
         <div className="mt-4">
-          <Button onClick={() => (window.location.href = '/')}>Back to home</Button>
+          <Button onClick={() => (navigate('/'))}>Back to home</Button>
         </div>
       </div>
     );
@@ -123,7 +124,7 @@ export default function StudyPage({ deckId }: StudyPageProps) {
           You reviewed {cards.length} card{cards.length !== 1 ? 's' : ''}.
         </p>
         <div className="mt-6">
-          <Button onClick={() => (window.location.href = '/')}>Back to home</Button>
+          <Button onClick={() => (navigate('/'))}>Back to home</Button>
         </div>
       </div>
     );
@@ -137,7 +138,7 @@ export default function StudyPage({ deckId }: StudyPageProps) {
           All caught up. Come back later for more reviews.
         </p>
         <div className="mt-6">
-          <Button onClick={() => (window.location.href = '/')}>Back to home</Button>
+          <Button onClick={() => (navigate('/'))}>Back to home</Button>
         </div>
       </div>
     );

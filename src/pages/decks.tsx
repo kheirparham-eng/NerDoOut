@@ -14,6 +14,7 @@ import {
 import { Search, Trash2, Edit2, ArrowRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { decks } from '@/lib/invoke';
+import { navigate } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 
 export default function DecksPage() {
@@ -119,7 +120,7 @@ export default function DecksPage() {
               </TableRow>
             ) : (
               filtered.map((d) => (
-                <TableRow key={d.id} onClick={() => (window.location.href = `/decks/${d.id}`)}>
+                <TableRow key={d.id} onClick={() => (navigate(`/decks/${d.id}`))}>
                   <TableCell className="font-medium">{d.name}</TableCell>
                   <TableCell className="text-center">{d.card_count ?? 0}</TableCell>
                   <TableCell className="text-center">
@@ -132,7 +133,7 @@ export default function DecksPage() {
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={(e) => { e.stopPropagation(); window.location.href = `/decks/${d.id}`; }}
+                        onClick={(e) => { e.stopPropagation(); navigate(`/decks/${d.id}`); }}
                         className="text-muted-foreground hover:text-primary"
                         title="Open deck"
                       >

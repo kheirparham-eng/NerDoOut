@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { study, decks } from '@/lib/invoke';
+import { navigate } from '@/lib/nav';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 
@@ -46,7 +47,7 @@ export default function Dashboard() {
         </div>
         <Button
           onClick={() => {
-            window.location.href = '/study';
+            navigate('/study');
           }}
           className="px-6 py-2.5 text-lg"
         >
@@ -113,7 +114,7 @@ export default function Dashboard() {
                   recentDecks.map((d) => (
                     <div
                       key={d.id}
-                      onClick={() => (window.location.href = `/decks/${d.id}`)}
+                      onClick={() => (navigate(`/decks/${d.id}`))}
                       className="flex items-center justify-between p-3 rounded-lg border border-input hover:bg-muted/50 cursor-pointer transition-colors group"
                     >
                       <div className="flex-1">

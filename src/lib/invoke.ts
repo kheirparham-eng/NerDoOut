@@ -66,9 +66,33 @@ export interface RecordReviewOutput {
 export interface SettingsResource {
   daily_new_limit: number;
   daily_review_limit: number;
+  desired_retention: number;
   auto_backup_enabled: boolean;
   backup_location: string | null;
   theme: string;
+}
+
+export interface DayCount {
+  day: string;
+  count: number;
+}
+
+export interface RatingCount {
+  rating: number;
+  count: number;
+}
+
+export interface StatisticsResource {
+  total_cards: number;
+  total_reviews: number;
+  due_today: number;
+  new_cards: number;
+  learning: number;
+  mature: number;
+  young: number;
+  avg_interval_days: number;
+  reviews_by_day: DayCount[];
+  rating_counts: RatingCount[];
 }
 
 export interface BackupResource {
@@ -118,6 +142,10 @@ export const study = {
 export const settings = {
   get: () => cmd<SettingsResource>('get_settings'),
   set: (key: string, value: string) => cmd<void>('set_setting', { input: { key, value } }),
+};
+
+export const statistics = {
+  get: () => cmd<StatisticsResource>('get_statistics'),
 };
 
 export const backups = {

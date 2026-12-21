@@ -2,7 +2,7 @@ use crate::error::Result;
 use rusqlite::Connection;
 
 /// Current schema version. Increment whenever the schema changes.
-const SCHEMA_VERSION: u32 = 1;
+const SCHEMA_VERSION: u32 = 2;
 
 /// All migrations in order. Each migration moves the schema from version N-1 to N.
 const MIGRATIONS: &[(&str, &str)] = &[(
@@ -81,6 +81,13 @@ CREATE TABLE IF NOT EXISTS backups (
     checksum TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_backups_created_at ON backups(created_at);
+"#,
+),
+(
+    "2",
+    r#"
+-- FSRS-7 keeps a second "fast" stability trace alongside the main stability.
+ALTER TABLE cards ADD COLUMN stability_fast REAL NOT NULL DEFAULT 0;
 "#,
 )];
 

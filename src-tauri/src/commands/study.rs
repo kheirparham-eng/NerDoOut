@@ -1,7 +1,6 @@
-use crate::db::{CardDao, ReviewDao};
+use crate::db::{CardDao, ReviewDao, SettingsDao};
 use crate::error::Result;
-use crate::AppState;
-use rusqlite::Connection;
+use crate::{AppState, CardState};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -29,8 +28,36 @@ pub fn get_due_cards(
 ) -> Result<Vec<DueCardResource>> {
     let conn = state.open_conn()?;
     let limit = input.limit.unwrap_or(50);
-    let cards = CardDao::due_cards(&conn, input.deck_id, limit)?;
-    Ok(cards
+
+    // Respect the daily limits configured in Settings.
+    let review_limit = SettingsDao::get_i32(&conn, "daily_review_limit", 200)? as i64;
+    let new_limit = SettingsDao::get_i32(&conn, "daily_new_limit", 20)? as i64;
+    let reviews_today = ReviewDao::count_today(&conn)?;
+    let remaining_reviews = (review_limit - reviews_today).max(0);
+    let effective = (limit as i64).min(remaining_reviews);
+    if effective == 0 {
+        return Ok(Vec::new());
+    }
+
+    // Fetch extra slots for new cards that the new-card limit may filter out.
+    let mut new_used = ReviewDao::count_new_introduced_today(&conn)?;
+    let new_slots = (new_limit - new_used).max(0);
+    let fetch_limit = (effective + new_slots).min(1000) as i32;
+    let due = CardDao::due_cards(&conn, input.deck_id, fetch_limit)?;
+
+    let mut filtered = Vec::with_capacity(due.len());
+    for c in due {
+        if c.state == CardState::New {
+            if new_used >= new_limit {
+                continue;
+            }
+            new_used += 1;
+        }
+        filtered.push(c);
+    }
+    filtered.truncate(effective as usize);
+
+    Ok(filtered
         .into_iter()
         .map(|c| DueCardResource {
             id: c.id,

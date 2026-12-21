@@ -92,7 +92,7 @@ impl ReviewDao {
         let mut stmt = conn.prepare(
             "SELECT date(reviewed_at) AS day, COUNT(*) AS cnt
              FROM reviews
-             WHERE reviewed_at >= datetime('now', ?1 || ' days')
+             WHERE reviewed_at >= strftime('%Y-%m-%dT%H:%M:%S', 'now', ?1 || ' days')
              GROUP BY day
              ORDER BY day ASC",
         )?;
@@ -101,6 +101,57 @@ impl ReviewDao {
         })?;
         let mut out = Vec::new();
         for r in rows { out.push(r?); }
+        Ok(out)
+    }
+
+    /// Timestamp of the most recent review for a card, if any.
+    pub fn last_review_at(conn: &Connection, card_id: i64) -> Result<Option<String>> {
+        let row: std::result::Result<String, rusqlite::Error> = conn.query_row(
+            "SELECT reviewed_at FROM reviews WHERE card_id = ?1
+             ORDER BY reviewed_at DESC LIMIT 1",
+            [card_id],
+            |row| row.get(0),
+        );
+        match row {
+            Ok(v) => Ok(Some(v)),
+            Err(rusqlite::Error::QueryReturnedNoRows) => Ok(None),
+            Err(e) => Err(e.into()),
+        }
+    }
+
+    /// Number of reviews recorded today (UTC calendar day).
+    pub fn count_today(conn: &Connection) -> Result<i64> {
+        let v: i64 = conn.query_row(
+            "SELECT COUNT(*) FROM reviews WHERE reviewed_at >= date('now')",
+            [],
+            |row| row.get(0),
+        )?;
+        Ok(v)
+    }
+
+    /// Number of distinct cards introduced (first-reviewed) today.
+    pub fn count_new_introduced_today(conn: &Connection) -> Result<i64> {
+        let v: i64 = conn.query_row(
+            "SELECT COUNT(DISTINCT card_id) FROM reviews
+             WHERE interval_before = 0 AND reviewed_at >= date('now')",
+            [],
+            |row| row.get(0),
+        )?;
+        Ok(v)
+    }
+
+    /// Review counts grouped by rating (1..4), ascending.
+    pub fn rating_counts(conn: &Connection) -> Result<Vec<(i32, i64)>> {
+        let mut stmt = conn.prepare(
+            "SELECT rating, COUNT(*) FROM reviews GROUP BY rating ORDER BY rating ASC",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            Ok((row.get::<_, i32>(0)?, row.get::<_, i64>(1)?))
+        })?;
+        let mut out = Vec::new();
+        for r in rows {
+            out.push(r?);
+        }
         Ok(out)
     }
 

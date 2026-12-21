@@ -1,13 +1,13 @@
 use crate::db::SettingsDao;
 use crate::error::Result;
 use crate::AppState;
-use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct SettingsResource {
     pub daily_new_limit: i32,
     pub daily_review_limit: i32,
+    pub desired_retention: f64,
     pub auto_backup_enabled: bool,
     pub backup_location: Option<String>,
     pub theme: String,
@@ -19,6 +19,7 @@ pub fn get_settings(state: tauri::State<'_, AppState>) -> Result<SettingsResourc
     Ok(SettingsResource {
         daily_new_limit: SettingsDao::get_i32(&conn, "daily_new_limit", 20)?,
         daily_review_limit: SettingsDao::get_i32(&conn, "daily_review_limit", 200)?,
+        desired_retention: SettingsDao::get_f64(&conn, "desired_retention", 0.9)?,
         auto_backup_enabled: SettingsDao::get_bool(&conn, "auto_backup_enabled")?,
         backup_location: SettingsDao::get(&conn, "backup_location")?,
         theme: SettingsDao::get(&conn, "theme")
@@ -41,6 +42,7 @@ pub fn set_setting(
     let allowed = [
         "daily_new_limit",
         "daily_review_limit",
+        "desired_retention",
         "auto_backup_enabled",
         "backup_location",
         "theme",

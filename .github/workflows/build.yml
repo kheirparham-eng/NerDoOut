@@ -38,6 +38,10 @@ jobs:
         with:
           toolchain: stable
 
+      # --- Verify scheduler math & backend logic (no local Rust required) ---
+      - name: Run Rust tests (FSRS scheduling math)
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
       # --- Frontend dependencies ---
       - name: Install frontend dependencies
         run: npm ci

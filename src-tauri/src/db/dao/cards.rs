@@ -9,7 +9,7 @@ impl CardDao {
     pub fn list_by_deck(conn: &Connection, deck_id: i64) -> Result<Vec<Card>> {
         let mut stmt = conn.prepare(
             "SELECT id, deck_id, front, back, created_at, updated_at, due, interval, stability,
-                    difficulty, reps, lapses, state, step, deleted
+                    difficulty, stability_fast, reps, lapses, state, step, deleted
              FROM cards WHERE deck_id = ?1 AND deleted = 0
              ORDER BY created_at ASC",
         )?;
@@ -25,11 +25,12 @@ impl CardDao {
                 interval: row.get(7)?,
                 stability: row.get(8)?,
                 difficulty: row.get(9)?,
-                reps: row.get(10)?,
-                lapses: row.get(11)?,
-                state: CardState::from(row.get::<_, i32>(12)?),
-                step: row.get(13)?,
-                deleted: row.get::<_, i32>(14)? != 0,
+                stability_fast: row.get(10)?,
+                reps: row.get(11)?,
+                lapses: row.get(12)?,
+                state: CardState::from(row.get::<_, i32>(13)?),
+                step: row.get(14)?,
+                deleted: row.get::<_, i32>(15)? != 0,
             })
         })?;
         let mut out = Vec::new();
@@ -42,7 +43,7 @@ impl CardDao {
     pub fn get(conn: &Connection, id: i64) -> Result<Option<Card>> {
         let mut stmt = conn.prepare(
             "SELECT id, deck_id, front, back, created_at, updated_at, due, interval, stability,
-                    difficulty, reps, lapses, state, step, deleted
+                    difficulty, stability_fast, reps, lapses, state, step, deleted
              FROM cards WHERE id = ?1 AND deleted = 0",
         )?;
         let row = stmt.query_row([id], |row| {
@@ -57,11 +58,12 @@ impl CardDao {
                 interval: row.get(7)?,
                 stability: row.get(8)?,
                 difficulty: row.get(9)?,
-                reps: row.get(10)?,
-                lapses: row.get(11)?,
-                state: CardState::from(row.get::<_, i32>(12)?),
-                step: row.get(13)?,
-                deleted: row.get::<_, i32>(14)? != 0,
+                stability_fast: row.get(10)?,
+                reps: row.get(11)?,
+                lapses: row.get(12)?,
+                state: CardState::from(row.get::<_, i32>(13)?),
+                step: row.get(14)?,
+                deleted: row.get::<_, i32>(15)? != 0,
             })
         });
         match row {
@@ -117,7 +119,7 @@ impl CardDao {
                      FROM cards c
                      JOIN decks d ON d.id = c.deck_id
                      WHERE c.deleted = 0 AND d.archived = 0 AND c.deck_id = ?1
-                       AND c.state IN (0,1,2) AND c.due <= datetime('now')
+                       AND c.state IN (0,1,2) AND c.due <= strftime('%Y-%m-%dT%H:%M:%S', 'now')
                      ORDER BY c.due ASC
                      LIMIT ?2",
                 )?;
@@ -142,7 +144,7 @@ impl CardDao {
                     "SELECT c.id, c.deck_id, d.name, c.front, c.back, c.due, c.state, c.step
                      FROM cards c
                      JOIN decks d ON d.id = c.deck_id
-                     WHERE c.deleted = 0 AND d.archived = 0 AND c.state IN (0,1,2) AND c.due <= datetime('now')
+                     WHERE c.deleted = 0 AND d.archived = 0 AND c.state IN (0,1,2) AND c.due <= strftime('%Y-%m-%dT%H:%M:%S', 'now')
                      ORDER BY c.due ASC
                      LIMIT ?1",
                 )?;
@@ -167,7 +169,7 @@ impl CardDao {
 
     pub fn count_new(conn: &Connection) -> Result<i64> {
         let v: i64 = conn.query_row(
-            "SELECT COUNT(*) FROM cards WHERE deleted = 0 AND state = 0 AND due <= datetime('now')",
+            "SELECT COUNT(*) FROM cards WHERE deleted = 0 AND state = 0 AND due <= strftime('%Y-%m-%dT%H:%M:%S', 'now')",
             [], |row| row.get(0),
         )?;
         Ok(v)
@@ -183,7 +185,7 @@ impl CardDao {
 
     pub fn count_due(conn: &Connection) -> Result<i64> {
         let v: i64 = conn.query_row(
-            "SELECT COUNT(*) FROM cards WHERE deleted = 0 AND state IN (0,1,2) AND due <= datetime('now')",
+            "SELECT COUNT(*) FROM cards WHERE deleted = 0 AND state IN (0,1,2) AND due <= strftime('%Y-%m-%dT%H:%M:%S', 'now')",
             [], |row| row.get(0),
         )?;
         Ok(v)

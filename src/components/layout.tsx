@@ -24,11 +24,15 @@ export function Layout({ children }: LayoutProps) {
   const [active, setActive] = React.useState<string>('home');
 
   React.useEffect(() => {
-    const onPop = () => {
+    const sync = () => {
       setPathname(window.location.pathname);
     };
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.addEventListener('popstate', sync);
+    window.addEventListener('routechange', sync);
+    return () => {
+      window.removeEventListener('popstate', sync);
+      window.removeEventListener('routechange', sync);
+    };
   }, []);
 
   React.useEffect(() => {
@@ -39,6 +43,7 @@ export function Layout({ children }: LayoutProps) {
   const navigate = (href: string) => {
     if (href === window.location.pathname) return;
     window.history.pushState({}, '', href);
+    window.dispatchEvent(new Event('routechange'));
     setPathname(href);
     setActive(
       NAV_ITEMS.find((i) => i.href === href)?.key || 'home',

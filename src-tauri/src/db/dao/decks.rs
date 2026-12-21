@@ -10,7 +10,7 @@ impl DeckDao {
         let mut stmt = conn.prepare(
             "SELECT d.id, d.name,
                     COUNT(c.id) AS card_count,
-                    SUM(CASE WHEN c.deleted = 0 AND c.state = 0 AND c.due <= datetime('now') THEN 1 ELSE 0 END) AS due_count,
+                    SUM(CASE WHEN c.deleted = 0 AND c.state = 0 AND c.due <= strftime('%Y-%m-%dT%H:%M:%S', 'now') THEN 1 ELSE 0 END) AS due_count,
                     SUM(CASE WHEN c.deleted = 0 AND c.state = 0 THEN 1 ELSE 0 END) AS new_count,
                     SUM(CASE WHEN c.deleted = 0 AND c.state = 1 THEN 1 ELSE 0 END) AS learning_count
              FROM decks d
@@ -41,7 +41,7 @@ impl DeckDao {
         let mut stmt = conn.prepare(
             "SELECT d.id, d.name,
                     COUNT(c.id) AS card_count,
-                    SUM(CASE WHEN c.deleted = 0 AND c.state = 0 AND c.due <= datetime('now') THEN 1 ELSE 0 END) AS due_count,
+                    SUM(CASE WHEN c.deleted = 0 AND c.state = 0 AND c.due <= strftime('%Y-%m-%dT%H:%M:%S', 'now') THEN 1 ELSE 0 END) AS due_count,
                     SUM(CASE WHEN c.deleted = 0 AND c.state = 0 THEN 1 ELSE 0 END) AS new_count,
                     SUM(CASE WHEN c.deleted = 0 AND c.state = 1 THEN 1 ELSE 0 END) AS learning_count
              FROM decks d
@@ -134,7 +134,7 @@ impl DeckDao {
         let mut stmt = conn.prepare(
             "SELECT d.id, d.name,
                     COUNT(c.id) AS card_count,
-                    SUM(CASE WHEN c.deleted = 0 AND c.state = 0 AND c.due <= datetime('now') THEN 1 ELSE 0 END) AS due_count,
+                    SUM(CASE WHEN c.deleted = 0 AND c.state = 0 AND c.due <= strftime('%Y-%m-%dT%H:%M:%S', 'now') THEN 1 ELSE 0 END) AS due_count,
                     SUM(CASE WHEN c.deleted = 0 AND c.state = 0 THEN 1 ELSE 0 END) AS new_count,
                     SUM(CASE WHEN c.deleted = 0 AND c.state = 1 THEN 1 ELSE 0 END) AS learning_count
              FROM decks d

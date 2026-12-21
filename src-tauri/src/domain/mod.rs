@@ -1,3 +1,3 @@
 pub mod fsrs;
 
-pub use fsrs::{next_state, initial_state, SchedulingResult};
+pub use fsrs::{schedule, CardMemoryState, SchedulingResult};

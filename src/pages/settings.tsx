@@ -27,6 +27,8 @@ export default function SettingsPage() {
   // Local form state
   const [dailyNew, setDailyNew] = useState('');
   const [dailyReview, setDailyReview] = useState('');
+  const [retention, setRetention] = useState('');
+  const [retentionError, setRetentionError] = useState<string | null>(null);
   const [backupLocation, setBackupLocation] = useState('');
 
   useEffect(() => {
@@ -41,6 +43,7 @@ export default function SettingsPage() {
     setS(st);
     setDailyNew(String(st.daily_new_limit));
     setDailyReview(String(st.daily_review_limit));
+    setRetention(String(st.desired_retention));
     setBackupLocation(st.backup_location || '');
     setBackupsList(bl);
     setLoading(false);
@@ -118,6 +121,44 @@ export default function SettingsPage() {
               </p>
             </div>
           </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <Label>Desired retention</Label>
+              <Input
+                type="number"
+                min={50}
+                max={99}
+                step={1}
+                value={retention}
+                onChange={(e) => {
+                  setRetention(e.target.value);
+                  setRetentionError(null);
+                }}
+                placeholder="90"
+              />
+              <Button
+                size="sm"
+                onClick={() => {
+                  const pct = Number(retention);
+                  if (!Number.isFinite(pct) || pct < 50 || pct > 99) {
+                    setRetentionError('Enter a value between 50 and 99 (percent).');
+                    return;
+                  }
+                  setRetentionError(null);
+                  saveSetting('desired_retention', String(pct / 100));
+                }}
+              >
+                Save
+              </Button>
+              {retentionError ? (
+                <p className="text-xs text-destructive">{retentionError}</p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Target probability of remembering a card (percent). 90 is a good default.
+                </p>
+              )}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
@@ -170,9 +211,6 @@ export default function SettingsPage() {
               className="flex-1"
             >
               {backupLoading ? 'Creating…' : <><Save size={18} /> Create backup now</>}
-            </Button>
-            <Button variant="outline" size="sm" asChild>
-              <button>Choose folder</button>
             </Button>
           </div>
 
