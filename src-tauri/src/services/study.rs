@@ -1,7 +1,7 @@
 use crate::db::{CardDao, ReviewDao};
 use crate::domain::fsrs::{initial_state, next_state, SchedulingResult};
 use crate::error::Result;
-use crate::{now_utc, Rating};
+use crate::{now_utc, CardState, Rating};
 use rusqlite::Connection;
 
 /// Record a review for a card, applying FSRS scheduling and persisting the
@@ -35,10 +35,10 @@ pub fn record_review(
     let (new_state, new_step) = match rating_enum {
         Rating::Again => (1, 0), // learning
         Rating::Hard => {
-            if card.state == 0 { (1, 0) } else { (2, card.step) }
+            if card.state == CardState::New { (1, 0) } else { (2, card.step) }
         }
         Rating::Good => {
-            if card.state == 0 { (1, 0) } else { (2, 0) }
+            if card.state == CardState::New { (1, 0) } else { (2, 0) }
         }
         Rating::Easy => (2, 0), // review
     };

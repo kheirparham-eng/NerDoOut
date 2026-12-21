@@ -23,10 +23,10 @@ impl DeckDao {
             Ok(DeckStats {
                 id: row.get(0)?,
                 name: row.get(1)?,
-                card_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
-                due_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
-                new_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
-                learning_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
+                card_count: row.get::<_, Option<i64>>(2)?.unwrap_or(0),
+                due_count: row.get::<_, Option<i64>>(3)?.unwrap_or(0),
+                new_count: row.get::<_, Option<i64>>(4)?.unwrap_or(0),
+                learning_count: row.get::<_, Option<i64>>(5)?.unwrap_or(0),
             })
         })?;
         let mut out = Vec::new();
@@ -54,10 +54,10 @@ impl DeckDao {
             Ok(DeckStats {
                 id: row.get(0)?,
                 name: row.get(1)?,
-                card_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
-                due_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
-                new_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
-                learning_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
+                card_count: row.get::<_, Option<i64>>(2)?.unwrap_or(0),
+                due_count: row.get::<_, Option<i64>>(3)?.unwrap_or(0),
+                new_count: row.get::<_, Option<i64>>(4)?.unwrap_or(0),
+                learning_count: row.get::<_, Option<i64>>(5)?.unwrap_or(0),
             })
         })?;
         let mut out = Vec::new();
@@ -146,10 +146,10 @@ impl DeckDao {
             Ok(DeckStats {
                 id: row.get(0)?,
                 name: row.get(1)?,
-                card_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
-                due_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
-                new_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
-                learning_count: row.get::<_, Option<i64>>()?.unwrap_or(0),
+                card_count: row.get::<_, Option<i64>>(2)?.unwrap_or(0),
+                due_count: row.get::<_, Option<i64>>(3)?.unwrap_or(0),
+                new_count: row.get::<_, Option<i64>>(4)?.unwrap_or(0),
+                learning_count: row.get::<_, Option<i64>>(5)?.unwrap_or(0),
             })
         });
         match row {
